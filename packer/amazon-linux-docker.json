@@ -1,0 +1,53 @@
+{
+  "builders": [
+    {
+      "type": "amazon-ebs",
+      "region": "{{user `aws_region`}}",
+      "source_ami_filter": {
+        "filters": {
+          "name": "amzn2-ami-hvm-*-x86_64-gp2",
+          "root-device-type": "ebs",
+          "virtualization-type": "hvm"
+        },
+        "owners": ["amazon"],
+        "most_recent": true
+      },
+      "instance_type": "{{user `instance_type`}}",
+      "ssh_username": "ec2-user",
+      "ami_name": "{{user `ami_name`}}-{{timestamp}}",
+      "ami_description": "Amazon Linux 2 with Docker",
+      "tags": {
+        "Name": "{{user `ami_name`}}",
+        "OS": "Amazon Linux 2",
+        "Docker": "installed"
+      }
+    }
+  ],
+  "provisioners": [
+    {
+      "type": "shell",
+      "inline": [
+        "sudo amazon-linux-extras install -y docker",
+        "sudo systemctl start docker",
+        "sudo systemctl enable docker",
+        "sudo usermod -a -G docker ec2-user"
+      ]
+    },
+    {
+      "type": "file",
+      "source": "{{user `ssh_public_key`}}",
+      "destination": "/tmp/key.pem"
+    },
+    {
+      "type": "shell",
+      "inline": [
+        "mkdir -p /home/ec2-user/.ssh",
+        "chmod 700 /home/ec2-user/.ssh",
+        "ssh-keygen -y -f /tmp/key.pem > /home/ec2-user/.ssh/authorized_keys",
+        "chmod 600 /home/ec2-user/.ssh/authorized_keys",
+        "chown -R ec2-user:ec2-user /home/ec2-user/.ssh",
+        "rm /tmp/key.pem"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+labsuser.pem
+labsuser.pub
+*.tfstate
+*.tfstate.*
+.terraform/

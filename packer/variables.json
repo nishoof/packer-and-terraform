@@ -1,0 +1,6 @@
+{
+  "aws_region": "us-east-1",
+  "ssh_public_key": "../labsuser.pem",
+  "ami_name": "amazon-linux-docker",
+  "instance_type": "t3.micro"
+}
