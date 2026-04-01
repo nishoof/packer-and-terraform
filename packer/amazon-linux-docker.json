@@ -15,11 +15,13 @@
       "instance_type": "{{user `instance_type`}}",
       "ssh_username": "ec2-user",
       "ami_name": "{{user `ami_name`}}-{{timestamp}}",
-      "ami_description": "Amazon Linux 2 with Docker",
+      "ami_description": "Amazon Linux 2 with Docker, Docker Compose and Node Exporter",
       "tags": {
         "Name": "{{user `ami_name`}}",
         "OS": "Amazon Linux 2",
-        "Docker": "installed"
+        "Docker": "installed",
+        "DockerCompose": "installed",
+        "NodeExporter": "installed"
       }
     }
   ],
@@ -31,6 +33,38 @@
         "sudo systemctl start docker",
         "sudo systemctl enable docker",
         "sudo usermod -a -G docker ec2-user"
+      ]
+    },
+    {
+      "type": "shell",
+      "inline": [
+        "sudo curl -L \"https://github.com/docker/compose/releases/download/v2.24.0/docker-compose-$(uname -s)-$(uname -m)\" -o /usr/local/bin/docker-compose",
+        "sudo chmod +x /usr/local/bin/docker-compose"
+      ]
+    },
+    {
+      "type": "shell",
+      "inline": [
+        "curl -L -o /tmp/node_exporter https://github.com/prometheus/node_exporter/releases/download/v1.7.0/node_exporter-1.7.0.linux-amd64.tar.gz",
+        "tar -xzf /tmp/node_exporter -C /tmp",
+        "sudo cp /tmp/node_exporter-1.7.0.linux-amd64/node_exporter /usr/local/bin/",
+        "sudo useradd -m -s /bin/false node_exporter",
+        "sudo tee /etc/systemd/system/node_exporter.service > /dev/null <<'EOF'",
+        "[Unit]",
+        "Description=Node Exporter",
+        "After=network.target",
+        "[Service]",
+        "Type=simple",
+        "User=node_exporter",
+        "ExecStart=/usr/local/bin/node_exporter",
+        "Restart=always",
+        "RestartSec=10",
+        "[Install]",
+        "WantedBy=multi-user.target",
+        "EOF",
+        "sudo systemctl daemon-reload",
+        "sudo systemctl enable node_exporter",
+        "sudo systemctl start node_exporter"
       ]
     },
     {

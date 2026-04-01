@@ -81,3 +81,39 @@ Security Groups in AWS Console
 
 SSH
 <img width="1056" height="765" alt="ssh" src="https://github.com/user-attachments/assets/7b6d41e7-9805-4d76-be60-669792a515c1" />
+
+---
+
+## Prometheus & Grafana Monitoring
+
+The infrastructure includes a monitoring instance with:
+- **Prometheus** (port 9090) - metrics collection
+- **Grafana** (port 3000) - visualization (admin/admin)
+- **node_exporter** - pre-installed on all instances via Packer AMI
+
+### Access via SSH Tunnel
+
+```bash
+# Get monitoring instance IP from Terraform output
+terraform output monitoring_private_ip
+
+# Create SSH tunnel through bastion
+ssh -i labsuser.pem -L 3000:<monitoring-ip>:3000 -L 9090:<monitoring-ip>:9090 ec2-user@<bastion-public-ip>
+```
+
+Then open in browser:
+- **Grafana**: http://localhost:3000 (default: admin/admin)
+- **Prometheus**: http://localhost:9090
+
+### What's Monitored
+
+- 6 private instances (node_exporter on port 9100)
+- Monitoring instance itself
+- Prometheus health
+
+### Grafana Dashboards
+
+Import the official Node Exporter dashboard:
+1. Go to Grafana → Dashboards → Import
+2. Use dashboard ID: `1860` (Node Exporter Full)
+3. Select Prometheus datasource
