@@ -43,13 +43,13 @@ ssh-add -k labsuser.pem
 ### From your machine to bastion
 
 ```bash
-ssh -A -i labsuser.pem ec2-user@34.226.247.240
+ssh -A -i labsuser.pem ec2-user@<bastion-public-ip>
 ```
 
 ### From bastion to private instances
 
 ```bash
-ssh ec2-user@10.0.10.233
+ssh ec2-user@<private-instance-ip>
 ```
 
 The `-A` flag enables agent forwarding - your key stays on your machine only.

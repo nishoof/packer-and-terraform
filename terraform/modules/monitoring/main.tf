@@ -39,16 +39,6 @@ resource "aws_security_group" "monitoring" {
   }
 }
 
-resource "aws_ebs_volume" "prometheus_data" {
-  availability_zone = var.availability_zone
-  size              = var.ebs_volume_size
-  type              = "gp3"
-
-  tags = {
-    Name = "prometheus-data"
-  }
-}
-
 resource "aws_instance" "monitoring" {
   ami           = var.ami_id
   instance_type = var.instance_type
@@ -121,8 +111,7 @@ datasources:
 DS
 
               # Create prometheus.yml
-              PRIVATE_IPS='${join("', '", formatlist("%s:9100", var.private_instance_ips))}'
-              sudo tee /opt/prometheus.yml > /dev/null <<'PROM'
+              sudo tee /opt/prometheus.yml > /dev/null <<PROM
 global:
   scrape_interval: 15s
 
@@ -133,13 +122,12 @@ scrape_configs:
 
   - job_name: 'node-exporter'
     static_configs:
-      - targets: ['$${PRIVATE_IPS}']
+      - targets: ${jsonencode(formatlist("%s:9100", var.private_instance_ips))}
 PROM
 
-              # Start containers (pull images first to handle any network timing)
+              # Start containers (prefer docker compose v2, fallback to docker-compose)
               cd /opt
-              docker-compose pull
-              docker-compose up -d
+              (docker compose pull || docker-compose pull) && (docker compose up -d || docker-compose up -d)
               EOF
 
   root_block_device {
@@ -150,10 +138,4 @@ PROM
   tags = {
     Name = "monitoring"
   }
-}
-
-resource "aws_volume_attachment" "prometheus_data_attachment" {
-  device_name = "/dev/sdf"
-  volume_id   = aws_ebs_volume.prometheus_data.id
-  instance_id = aws_instance.monitoring.id
 }

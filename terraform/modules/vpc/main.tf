@@ -1,152 +1,22 @@
-resource "aws_vpc" "main" {
-  cidr_block           = var.vpc_cidr
-  enable_dns_hostnames = true
-  enable_dns_support   = true
+module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "~> 5.0"
 
-  tags = {
-    Name = "main-vpc"
-  }
-}
+  name = "main-vpc"
+  cidr = var.vpc_cidr
+  azs  = var.availability_zones
 
-resource "aws_internet_gateway" "main" {
-  vpc_id = aws_vpc.main.id
+  public_subnets  = [cidrsubnet(var.vpc_cidr, 8, 1), cidrsubnet(var.vpc_cidr, 8, 2)]
+  private_subnets = [cidrsubnet(var.vpc_cidr, 8, 10), cidrsubnet(var.vpc_cidr, 8, 20)]
 
-  tags = {
-    Name = "main-igw"
-  }
-}
-
-resource "aws_subnet" "public_1" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.1.0/24"
-  availability_zone       = var.availability_zones[0]
+  enable_dns_hostnames    = true
+  enable_dns_support      = true
   map_public_ip_on_launch = true
 
-  tags = {
-    Name = "public-subnet-1"
-  }
-}
-
-resource "aws_subnet" "public_2" {
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.2.0/24"
-  availability_zone       = var.availability_zones[1]
-  map_public_ip_on_launch = true
+  enable_nat_gateway = true
+  single_nat_gateway = true
 
   tags = {
-    Name = "public-subnet-2"
+    Project = "packer-and-terraform"
   }
-}
-
-resource "aws_subnet" "private_1" {
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.10.0/24"
-  availability_zone = var.availability_zones[0]
-
-  tags = {
-    Name = "private-subnet-1"
-  }
-}
-
-resource "aws_subnet" "private_2" {
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.20.0/24"
-  availability_zone = var.availability_zones[1]
-
-  tags = {
-    Name = "private-subnet-2"
-  }
-}
-
-resource "aws_eip" "nat_1" {
-  domain = "vpc"
-
-  tags = {
-    Name = "nat-eip-1"
-  }
-}
-
-resource "aws_eip" "nat_2" {
-  domain = "vpc"
-
-  tags = {
-    Name = "nat-eip-2"
-  }
-}
-
-resource "aws_nat_gateway" "main_1" {
-  allocation_id = aws_eip.nat_1.id
-  subnet_id     = aws_subnet.public_1.id
-
-  tags = {
-    Name = "nat-gw-1"
-  }
-}
-
-resource "aws_nat_gateway" "main_2" {
-  allocation_id = aws_eip.nat_2.id
-  subnet_id     = aws_subnet.public_2.id
-
-  tags = {
-    Name = "nat-gw-2"
-  }
-}
-
-resource "aws_route_table" "public" {
-  vpc_id = aws_vpc.main.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.main.id
-  }
-
-  tags = {
-    Name = "public-route-table"
-  }
-}
-
-resource "aws_route_table" "private_1" {
-  vpc_id = aws_vpc.main.id
-
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.main_1.id
-  }
-
-  tags = {
-    Name = "private-route-table-1"
-  }
-}
-
-resource "aws_route_table" "private_2" {
-  vpc_id = aws_vpc.main.id
-
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.main_2.id
-  }
-
-  tags = {
-    Name = "private-route-table-2"
-  }
-}
-
-resource "aws_route_table_association" "public_1" {
-  subnet_id      = aws_subnet.public_1.id
-  route_table_id = aws_route_table.public.id
-}
-
-resource "aws_route_table_association" "public_2" {
-  subnet_id      = aws_subnet.public_2.id
-  route_table_id = aws_route_table.public.id
-}
-
-resource "aws_route_table_association" "private_1" {
-  subnet_id      = aws_subnet.private_1.id
-  route_table_id = aws_route_table.private_1.id
-}
-
-resource "aws_route_table_association" "private_2" {
-  subnet_id      = aws_subnet.private_2.id
-  route_table_id = aws_route_table.private_2.id
 }

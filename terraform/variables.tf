@@ -29,15 +29,3 @@ variable "num_private_instances" {
   type        = number
   default     = 6
 }
-
-variable "monitoring_ebs_size" {
-  description = "EBS size for Prometheus (GB)"
-  type        = number
-  default     = 20
-}
-
-variable "availability_zone" {
-  description = "Availability zone for monitoring instance"
-  type        = string
-  default     = "us-east-1a"
-}

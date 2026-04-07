@@ -24,18 +24,6 @@ variable "ssh_key_name" {
   type        = string
 }
 
-variable "ebs_volume_size" {
-  description = "EBS volume size for Prometheus data (GB)"
-  type        = number
-  default     = 20
-}
-
-variable "availability_zone" {
-  description = "Availability zone for EBS volume"
-  type        = string
-  default     = "us-east-1a"
-}
-
 variable "private_instance_ips" {
   description = "Private instance IPs for node_exporter scraping"
   type        = list(string)
