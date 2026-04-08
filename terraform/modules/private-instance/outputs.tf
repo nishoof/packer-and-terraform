@@ -9,3 +9,7 @@ output "amazon_ips" {
 output "ubuntu_ips" {
   value = aws_instance.ubuntu[*].private_ip
 }
+
+output "security_group_id" {
+  value = aws_security_group.private_instance.id
+}

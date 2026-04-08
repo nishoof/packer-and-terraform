@@ -51,3 +51,13 @@ module "monitoring" {
   ssh_key_name         = var.ssh_key_path
   private_instance_ips = module.private_instance.private_instance_ips
 }
+
+module "ansible_controller" {
+  source = "./modules/ansible-controller"
+
+  ami_id            = var.ubuntu_ami_id
+  instance_type     = var.instance_type
+  subnet_id         = module.vpc.private_subnet_ids[0]
+  ssh_key_name      = var.ssh_key_path
+  security_group_id = module.private_instance.security_group_id
+}

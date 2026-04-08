@@ -22,3 +22,8 @@ output "prometheus_url" {
   description = "Prometheus URL (access via bastion tunnel: ssh -L 9090:<private_ip>:9090 user@bastion)"
   value       = module.monitoring.prometheus_url
 }
+
+output "ansible_controller_private_ip" {
+  description = "Ansible controller private IP"
+  value       = module.ansible_controller.instance_private_ip
+}
