@@ -60,4 +60,6 @@ module "ansible_controller" {
   subnet_id         = module.vpc.private_subnet_ids[0]
   ssh_key_name      = var.ssh_key_path
   security_group_id = module.private_instance.security_group_id
+  repo_url          = var.repo_url
+  repo_branch       = var.repo_branch
 }

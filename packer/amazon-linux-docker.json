@@ -3,22 +3,14 @@
     {
       "type": "amazon-ebs",
       "region": "{{user `aws_region`}}",
-      "source_ami_filter": {
-        "filters": {
-          "name": "amzn2-ami-hvm-*-x86_64-gp2",
-          "root-device-type": "ebs",
-          "virtualization-type": "hvm"
-        },
-        "owners": ["amazon"],
-        "most_recent": true
-      },
+      "source_ami": "ami-01b14b7ad41e17ba4",
       "instance_type": "{{user `instance_type`}}",
       "ssh_username": "ec2-user",
       "ami_name": "amazon-linux-docker-node-exporter-{{timestamp}}",
-      "ami_description": "Amazon Linux 2 with Docker, Docker Compose and Node Exporter",
+      "ami_description": "Amazon Linux 2023 with Docker, Docker Compose and Node Exporter",
       "tags": {
         "Name": "amazon-linux-docker-node-exporter",
-        "OS": "Amazon Linux 2",
+        "OS": "Amazon Linux 2023",
         "Docker": "installed",
         "DockerCompose": "installed",
         "NodeExporter": "installed"
@@ -29,7 +21,8 @@
     {
       "type": "shell",
       "inline": [
-        "sudo amazon-linux-extras install -y docker",
+        "sudo dnf install -y python3.9 docker",
+        "python3.9 --version",
         "sudo systemctl start docker",
         "sudo systemctl enable docker",
         "sudo usermod -a -G docker ec2-user"

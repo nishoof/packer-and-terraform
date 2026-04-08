@@ -1,0 +1,48 @@
+- name: Update packages, verify Docker, and report disk usage
+  hosts: amazon,ubuntu
+  become: true
+  gather_facts: true
+
+  vars:
+    docker_package_map:
+      Ubuntu: docker.io
+      Amazon: docker
+
+  tasks:
+    - name: Upgrade all packages on Ubuntu
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+      when: ansible_facts.distribution == "Ubuntu"
+
+    - name: Upgrade all packages on Amazon Linux 2023
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+        update_cache: true
+      when:
+        - ansible_facts.distribution == "Amazon"
+
+    - name: Ensure Docker package is latest
+      ansible.builtin.package:
+        name: "{{ docker_package_map[ansible_facts.distribution] }}"
+        state: latest
+      when: ansible_facts.distribution in docker_package_map
+
+    - name: Show Docker version
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Report Docker version
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ docker_version.stdout }}"
+
+    - name: Report root disk usage
+      ansible.builtin.command: df -h /
+      register: disk_usage
+      changed_when: false
+
+    - name: Show root disk usage
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ disk_usage.stdout_lines | join(' | ') }}"

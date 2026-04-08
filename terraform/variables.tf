@@ -41,3 +41,15 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+variable "repo_url" {
+  description = "Repository URL for Ansible controller checkout"
+  type        = string
+  default     = "https://github.com/nishoof/packer-and-terraform.git"
+}
+
+variable "repo_branch" {
+  description = "Repository branch for Ansible controller checkout"
+  type        = string
+  default     = "assignment11"
+}

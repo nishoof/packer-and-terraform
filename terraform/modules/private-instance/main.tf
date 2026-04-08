@@ -43,6 +43,7 @@ resource "aws_instance" "amazon" {
   tags = {
     Name = "private-instance-amazon-${count.index + 1}"
     OS   = "amazon"
+    Type = "private-instance"
   }
 }
 
@@ -58,5 +59,6 @@ resource "aws_instance" "ubuntu" {
   tags = {
     Name = "private-instance-ubuntu-${count.index + 1}"
     OS   = "ubuntu"
+    Type = "private-instance"
   }
 }

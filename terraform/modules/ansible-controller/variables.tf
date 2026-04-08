@@ -23,3 +23,13 @@ variable "security_group_id" {
   description = "Security group ID"
   type        = string
 }
+
+variable "repo_url" {
+  description = "Git repository URL to clone on controller"
+  type        = string
+}
+
+variable "repo_branch" {
+  description = "Git branch to checkout on controller"
+  type        = string
+}
