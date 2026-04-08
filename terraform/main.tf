@@ -20,7 +20,7 @@ module "vpc" {
 module "bastion" {
   source = "./modules/bastion"
 
-  ami_id        = var.ami_id
+  ami_id        = var.amazon_ami_id
   instance_type = var.instance_type
   subnet_id     = module.vpc.public_subnet_ids[0]
   vpc_id        = module.vpc.vpc_id
@@ -31,18 +31,20 @@ module "bastion" {
 module "private_instance" {
   source = "./modules/private-instance"
 
-  ami_id        = var.ami_id
+  amazon_ami_id = var.amazon_ami_id
+  ubuntu_ami_id = var.ubuntu_ami_id
+  num_amazon    = var.num_amazon
+  num_ubuntu    = var.num_ubuntu
   instance_type = var.instance_type
   subnet_ids    = module.vpc.private_subnet_ids
   vpc_id        = module.vpc.vpc_id
   ssh_key_name  = var.ssh_key_path
-  num_instances = var.num_private_instances
 }
 
 module "monitoring" {
   source = "./modules/monitoring"
 
-  ami_id               = var.ami_id
+  ami_id               = var.amazon_ami_id
   instance_type        = var.instance_type
   subnet_id            = module.vpc.private_subnet_ids[0]
   vpc_id               = module.vpc.vpc_id

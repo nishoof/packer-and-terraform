@@ -14,10 +14,10 @@
       },
       "instance_type": "{{user `instance_type`}}",
       "ssh_username": "ec2-user",
-      "ami_name": "{{user `ami_name`}}-{{timestamp}}",
+      "ami_name": "amazon-linux-docker-node-exporter-{{timestamp}}",
       "ami_description": "Amazon Linux 2 with Docker, Docker Compose and Node Exporter",
       "tags": {
-        "Name": "{{user `ami_name`}}",
+        "Name": "amazon-linux-docker-node-exporter",
         "OS": "Amazon Linux 2",
         "Docker": "installed",
         "DockerCompose": "installed",

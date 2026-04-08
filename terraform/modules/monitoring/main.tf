@@ -52,7 +52,33 @@ resource "aws_instance" "monitoring" {
               set -e
 
               # Wait for network to be ready
-              sleep 30
+              sleep 60
+
+              retry() {
+                local attempts="$1"
+                local delay="$2"
+                shift 2
+
+                local count=1
+                until "$@"; do
+                  if [ "$count" -ge "$attempts" ]; then
+                    echo "Command failed after $attempts attempts: $*"
+                    return 1
+                  fi
+
+                  echo "Command failed. Retrying in $delay s... (attempt $count/$attempts)"
+                  count=$((count + 1))
+                  sleep "$delay"
+                done
+              }
+
+              compose() {
+                if docker compose version > /dev/null 2>&1; then
+                  docker compose "$@"
+                else
+                  docker-compose "$@"
+                fi
+              }
 
               # Docker is already installed via Packer - just start it
               sudo systemctl start docker
@@ -125,9 +151,10 @@ scrape_configs:
       - targets: ${jsonencode(formatlist("%s:9100", var.private_instance_ips))}
 PROM
 
-              # Start containers (prefer docker compose v2, fallback to docker-compose)
+              # Start containers with retries for transient registry/network issues
               cd /opt
-              (docker compose pull || docker-compose pull) && (docker compose up -d || docker-compose up -d)
+              retry 5 15 compose pull
+              retry 5 15 compose up -d
               EOF
 
   root_block_device {

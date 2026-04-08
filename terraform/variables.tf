@@ -3,9 +3,27 @@ variable "aws_region" {
   type        = string
 }
 
-variable "ami_id" {
-  description = "AMI ID from Packer"
+variable "amazon_ami_id" {
+  description = "AMI ID from Packer (Amazon Linux)"
   type        = string
+}
+
+variable "ubuntu_ami_id" {
+  description = "Ubuntu AMI ID from Packer (optional)"
+  type        = string
+  default     = ""
+}
+
+variable "num_amazon" {
+  description = "Number of private instances using Amazon Linux AMI"
+  type        = number
+  default     = 3
+}
+
+variable "num_ubuntu" {
+  description = "Number of private instances using Ubuntu AMI"
+  type        = number
+  default     = 3
 }
 
 variable "ssh_key_path" {
@@ -22,10 +40,4 @@ variable "instance_type" {
   description = "EC2 instance type"
   type        = string
   default     = "t3.micro"
-}
-
-variable "num_private_instances" {
-  description = "Number of private instances"
-  type        = number
-  default     = 6
 }

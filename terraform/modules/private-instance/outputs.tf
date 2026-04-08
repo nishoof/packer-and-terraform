@@ -1,3 +1,11 @@
 output "private_instance_ips" {
-  value = aws_instance.private_instance[*].private_ip
+  value = concat(aws_instance.amazon[*].private_ip, aws_instance.ubuntu[*].private_ip)
+}
+
+output "amazon_ips" {
+  value = aws_instance.amazon[*].private_ip
+}
+
+output "ubuntu_ips" {
+  value = aws_instance.ubuntu[*].private_ip
 }

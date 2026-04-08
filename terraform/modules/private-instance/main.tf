@@ -31,9 +31,9 @@ resource "aws_security_group" "private_instance" {
   }
 }
 
-resource "aws_instance" "private_instance" {
-  count         = var.num_instances
-  ami           = var.ami_id
+resource "aws_instance" "amazon" {
+  count         = var.num_amazon
+  ami           = var.amazon_ami_id
   instance_type = var.instance_type
   subnet_id     = var.subnet_ids[count.index % length(var.subnet_ids)]
   key_name      = var.ssh_key_name
@@ -41,6 +41,22 @@ resource "aws_instance" "private_instance" {
   vpc_security_group_ids = [aws_security_group.private_instance.id]
 
   tags = {
-    Name = "private-instance-${count.index + 1}"
+    Name = "private-instance-amazon-${count.index + 1}"
+    OS   = "amazon"
+  }
+}
+
+resource "aws_instance" "ubuntu" {
+  count         = var.num_ubuntu
+  ami           = var.ubuntu_ami_id
+  instance_type = var.instance_type
+  subnet_id     = var.subnet_ids[count.index % length(var.subnet_ids)]
+  key_name      = var.ssh_key_name
+
+  vpc_security_group_ids = [aws_security_group.private_instance.id]
+
+  tags = {
+    Name = "private-instance-ubuntu-${count.index + 1}"
+    OS   = "ubuntu"
   }
 }
